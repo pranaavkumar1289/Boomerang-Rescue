@@ -21,6 +21,7 @@ function showOverlay(title,desc,button,fn){$('overlayTitle').textContent=title;$
 function hideOverlay(){$('overlay').classList.add('hidden');}
 function pauseGame(){if(state==='playing'){state='paused';showOverlay('Paused','Take a breath. Your mission is waiting.','Resume mission',()=>{state='playing';hideOverlay();});}else if(state==='paused'){state='playing';hideOverlay();}}
 function updateHud(){$('level').textContent=level+' / 2';$('score').textContent=String(score).padStart(4,'0');$('rescued').textContent=rescued+' / '+required;$('time').textContent=timeLeft?Math.ceil(timeLeft)+'s':'∞';}
+function saveBestScore(){try{const best=Number(localStorage.getItem('boomerangRescueBest')||0);if(score>best)localStorage.setItem('boomerangRescueBest',String(score));}catch{}}
 function beep(freq=500,dur=.07){if(muted)return;try{audioCtx??=new (window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=freq;g.gain.value=.045;o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur);}catch{}}
 function dash(){if(state==='playing'&&player.dashCooldown<=0){player.dashTime=.16;player.dashCooldown=.85;player.vy*=.35;beep(880);}}
 function throwBoomerang(){if(state!=='playing'||boomerang||!player)return;boomerang={x:player.x+player.w/2+player.face*20,y:player.y+20,vx:player.face*8.8,vy:-1.8,angle:0,phase:'out',age:0};beep(740);}
@@ -48,7 +49,7 @@ function update(dt){
  updateHud();
  if(rescued>=required&&enemies.every(e=>!e.alive)){
  if(level===1){state='between';showOverlay('Level 1 cleared!','Great boomerang control. Level 2 adds moving platforms and a 75-second countdown.','Enter level 2',()=>{level=2;resetLevel();});}
- else{state='won';showOverlay('Rescue complete!','You defeated every enemy and rescued all trapped friends. Final score: '+score,'Play again',startMission);}
+ else{state='won';saveBestScore();const best=Math.max(score,Number(localStorage.getItem('boomerangRescueBest')||0));showOverlay('Rescue complete!','You defeated every enemy and rescued all trapped friends. Score: '+score+' · Best: '+best,'Play again',startMission);}
  }
 }
 function overlap(a,b,padX=0,padY=0){return a.x<b.x+(b.w||30)+padX&&a.x+a.w>b.x-padX&&a.y<b.y+(b.h||36)+padY&&a.y+a.h>b.y-padY;}
