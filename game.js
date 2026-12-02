@@ -19,6 +19,7 @@ function startMission(){level=1;score=0;resetLevel();}
 function restart(){score=level===1?0:score;resetLevel();}
 function showOverlay(title,desc,button,fn){$('overlayTitle').textContent=title;$('overlayText').textContent=desc;$('startBtn').textContent=button;$('startBtn').onclick=fn;$('overlay').classList.remove('hidden');}
 function hideOverlay(){$('overlay').classList.add('hidden');}
+function pauseGame(){if(state==='playing'){state='paused';showOverlay('Paused','Take a breath. Your mission is waiting.','Resume mission',()=>{state='playing';hideOverlay();});}else if(state==='paused'){state='playing';hideOverlay();}}
 function updateHud(){$('level').textContent=level+' / 2';$('score').textContent=String(score).padStart(4,'0');$('rescued').textContent=rescued+' / '+required;$('time').textContent=timeLeft?Math.ceil(timeLeft)+'s':'∞';}
 function beep(freq=500,dur=.07){if(muted)return;try{audioCtx??=new (window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=freq;g.gain.value=.045;o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur);}catch{}}
 function throwBoomerang(){if(state!=='playing'||boomerang||!player)return;boomerang={x:player.x+player.w/2+player.face*20,y:player.y+20,vx:player.face*8.8,vy:-1.8,angle:0,phase:'out',age:0};beep(740);}
