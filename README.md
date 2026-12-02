@@ -20,4 +20,4 @@ Defeat all enemies and collect both rescue objects in each level. Level 2 featur
 - `game.js` — game loop, physics, gameplay, and rendering
 
 ## Development milestones
-- 01. Set up separate HTML, CSS, and JavaScript entry files
+- 02. Create responsive game page structure and accessible canvas
