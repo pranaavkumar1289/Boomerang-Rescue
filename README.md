@@ -27,3 +27,4 @@ Defeat all enemies and collect both rescue objects in each level. Level 2 featur
 - 05. Add level configuration and game-state reset
 - 06. Implement keyboard input and player movement
 - 07. Add gravity, jumping, and platform landing
+- 08. Create enemy patrols and player damage feedback
