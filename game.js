@@ -10,7 +10,7 @@ const levelData={
 2:{name:'Shifting Ruins',time:75,ground:470,platforms:[{x:0,y:470,w:960,h:70},{x:170,y:370,w:140,h:18,moving:true,baseY:370,amp:48,speed:1.2},{x:430,y:310,w:140,h:18,moving:true,baseY:310,amp:35,speed:1.7},{x:700,y:370,w:140,h:18,moving:true,baseY:370,amp:55,speed:1.1}],enemies:[{x:350,y:438,range:45},{x:590,y:438,range:50},{x:800,y:438,range:45}],items:[{x:235,y:335},{x:500,y:275}]}
 };
 function resetLevel(){
- const d=levelData[level];player={x:70,y:410,w:34,h:48,vx:0,vy:0,face:1,onGround:false,invuln:0,dashCooldown:0,dashTime:0};
+ const d=levelData[level];player={x:70,y:410,w:34,h:48,vx:0,vy:0,face:1,onGround:false,invuln:0,dashCooldown:0,dashTime:0,lives:3};
  boomerang=null;enemies=d.enemies.map((e,i)=>({...e,home:e.x,alive:true,phase:i*1.7,hp:1}));items=d.items.map((it,i)=>({...it,got:false,id:i}));
  platforms=d.platforms.map(p=>({...p}));particles=[];rescued=0;timeLeft=d.time;elapsed=0;
  updateHud();state='playing';hideOverlay();
@@ -25,7 +25,7 @@ function beep(freq=500,dur=.07){if(muted)return;try{audioCtx??=new (window.Audio
 function dash(){if(state==='playing'&&player.dashCooldown<=0){player.dashTime=.16;player.dashCooldown=.85;player.vy*=.35;beep(880);}}
 function throwBoomerang(){if(state!=='playing'||boomerang||!player)return;boomerang={x:player.x+player.w/2+player.face*20,y:player.y+20,vx:player.face*8.8,vy:-1.8,angle:0,phase:'out',age:0};beep(740);}
 function jump(){if(player&&player.onGround&&state==='playing'){player.vy=-12.3;player.onGround=false;beep(300);}}
-function hitPlayer(){if(player.invuln>0)return;player.invuln=1.2;player.vy=-7;player.x=Math.max(10,player.x- player.face*30);beep(140,.15);}
+function hitPlayer(){if(player.invuln>0)return;player.lives--;if(player.lives<=0){state='lost';showOverlay('Mission failed','You ran out of hearts. Restart and avoid enemy contact.','Try again',restart);return;}player.invuln=1.2;player.vy=-7;player.x=Math.max(10,player.x- player.face*30);beep(140,.15);}
 function spawnBurst(x,y,color,count=10){for(let i=0;i<count;i++){const a=Math.random()*Math.PI*2,s=1+Math.random()*4;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.5+Math.random()*.4,color});}}
 function update(dt){
  elapsed+=dt;const d=levelData[level];if(timeLeft>0){timeLeft-=dt;if(timeLeft<=0){timeLeft=0;state='lost';showOverlay('Time ran out','The ruins are still unsafe. Try again and rescue everyone before the timer ends.','Retry level',restart);}}
