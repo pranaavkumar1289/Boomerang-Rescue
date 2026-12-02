@@ -10,7 +10,7 @@ const levelData={
 2:{name:'Shifting Ruins',time:75,ground:470,platforms:[{x:0,y:470,w:960,h:70},{x:170,y:370,w:140,h:18,moving:true,baseY:370,amp:48,speed:1.2},{x:430,y:310,w:140,h:18,moving:true,baseY:310,amp:35,speed:1.7},{x:700,y:370,w:140,h:18,moving:true,baseY:370,amp:55,speed:1.1}],enemies:[{x:350,y:438,range:45},{x:590,y:438,range:50},{x:800,y:438,range:45}],items:[{x:235,y:335},{x:500,y:275}]}
 };
 function resetLevel(){
- const d=levelData[level];player={x:70,y:410,w:34,h:48,vx:0,vy:0,face:1,onGround:false,invuln:0};
+ const d=levelData[level];player={x:70,y:410,w:34,h:48,vx:0,vy:0,face:1,onGround:false,invuln:0,dashCooldown:0,dashTime:0};
  boomerang=null;enemies=d.enemies.map((e,i)=>({...e,home:e.x,alive:true,phase:i*1.7,hp:1}));items=d.items.map((it,i)=>({...it,got:false,id:i}));
  platforms=d.platforms.map(p=>({...p}));particles=[];rescued=0;timeLeft=d.time;elapsed=0;
  updateHud();state='playing';hideOverlay();
@@ -22,6 +22,7 @@ function hideOverlay(){$('overlay').classList.add('hidden');}
 function pauseGame(){if(state==='playing'){state='paused';showOverlay('Paused','Take a breath. Your mission is waiting.','Resume mission',()=>{state='playing';hideOverlay();});}else if(state==='paused'){state='playing';hideOverlay();}}
 function updateHud(){$('level').textContent=level+' / 2';$('score').textContent=String(score).padStart(4,'0');$('rescued').textContent=rescued+' / '+required;$('time').textContent=timeLeft?Math.ceil(timeLeft)+'s':'∞';}
 function beep(freq=500,dur=.07){if(muted)return;try{audioCtx??=new (window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=freq;g.gain.value=.045;o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur);}catch{}}
+function dash(){if(state==='playing'&&player.dashCooldown<=0){player.dashTime=.16;player.dashCooldown=.85;player.vy*=.35;beep(880);}}
 function throwBoomerang(){if(state!=='playing'||boomerang||!player)return;boomerang={x:player.x+player.w/2+player.face*20,y:player.y+20,vx:player.face*8.8,vy:-1.8,angle:0,phase:'out',age:0};beep(740);}
 function jump(){if(player&&player.onGround&&state==='playing'){player.vy=-12.3;player.onGround=false;beep(300);}}
 function hitPlayer(){if(player.invuln>0)return;player.invuln=1.2;player.vy=-7;player.x=Math.max(10,player.x- player.face*30);beep(140,.15);}
@@ -29,7 +30,7 @@ function spawnBurst(x,y,color,count=10){for(let i=0;i<count;i++){const a=Math.ra
 function update(dt){
  elapsed+=dt;const d=levelData[level];if(timeLeft>0){timeLeft-=dt;if(timeLeft<=0){timeLeft=0;state='lost';showOverlay('Time ran out','The ruins are still unsafe. Try again and rescue everyone before the timer ends.','Retry level',restart);}}
  platforms.forEach(p=>{if(p.moving)p.y=p.baseY+Math.sin(elapsed*p.speed)*p.amp;});
- player.vx=0;if(keys.has('ArrowLeft')||keys.has('a')){player.vx=-4.2;player.face=-1;}if(keys.has('ArrowRight')||keys.has('d')){player.vx=4.2;player.face=1;}
+ if(player.dashCooldown>0)player.dashCooldown-=dt;if(player.dashTime>0)player.dashTime-=dt;player.vx=player.dashTime>0?player.face*13:0;if(keys.has('ArrowLeft')||keys.has('a')){player.vx=-4.2;player.face=-1;}if(keys.has('ArrowRight')||keys.has('d')){player.vx=4.2;player.face=1;}
  player.x+=player.vx;player.x=Math.max(0,Math.min(W-player.w,player.x));player.vy+=GRAVITY;player.y+=player.vy;player.onGround=false;
  for(const p of platforms){if(player.vy>=0&&player.x+player.w>p.x&&player.x<p.x+p.w&&player.y+player.h>=p.y&&player.y+player.h-player.vy<=p.y+8){player.y=p.y-player.h;player.vy=0;player.onGround=true;}}
  if(player.y+player.h>=H){player.y=H-player.h;player.vy=0;player.onGround=true;}
@@ -69,7 +70,7 @@ function draw(){
  ctx.fillStyle='#dce7f7';ctx.globalAlpha=.65;ctx.font='14px system-ui';ctx.fillText(level===1?'LEVEL 1 · TRAINING GROVE':'LEVEL 2 · TIMED RUINS',22,28);ctx.globalAlpha=1;
 }
 function loop(t){const dt=Math.min((t-lastTime)/1000||0,.033);lastTime=t;if(state==='playing')update(dt);draw();requestAnimationFrame(loop);}
-window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowleft','arrowright','arrowup',' '].includes(k))e.preventDefault();keys.add(k);if([' ','arrowup','w'].includes(k))jump();if(k==='j')throwBoomerang();if(k==='r'&&state!=='menu')restart();});
+window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowleft','arrowright','arrowup',' '].includes(k))e.preventDefault();keys.add(k);if([' ','arrowup','w'].includes(k))jump();if(k==='j')throwBoomerang();if(k==='shift')dash();if(k==='r'&&state!=='menu')restart();});
 window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 canvas.addEventListener('pointerdown',e=>{if(state==='playing'){const rect=canvas.getBoundingClientRect(),x=(e.clientX-rect.left)/rect.width*W;if(x<player.x)player.face=-1;else if(x>player.x+player.w)player.face=1;throwBoomerang();}});
 $('startBtn').onclick=startMission;$('restartBtn').onclick=restart;
