@@ -25,3 +25,4 @@ Defeat all enemies and collect both rescue objects in each level. Level 2 featur
 - 03. Build dark arcade theme, HUD panels, and game overlay
 - 04. Initialize canvas renderer and animation loop
 - 05. Add level configuration and game-state reset
+- 06. Implement keyboard input and player movement
