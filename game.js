@@ -29,9 +29,10 @@ function jump(){if(player&&player.onGround&&state==='playing'){player.vy=-12.3;p
 function hitPlayer(){if(player.invuln>0)return;player.lives--;if(player.lives<=0){state='lost';showOverlay('Mission failed','You ran out of hearts. Restart and avoid enemy contact.','Try again',restart);return;}player.invuln=1.2;player.vy=-7;player.x=Math.max(10,player.x- player.face*30);beep(140,.15);}
 function spawnBurst(x,y,color,count=10){for(let i=0;i<count;i++){const a=Math.random()*Math.PI*2,s=1+Math.random()*4;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.5+Math.random()*.4,color});}}
 function update(dt){
+ if(state!=='playing')return;
  elapsed+=dt;const d=levelData[level];if(timeLeft>0){timeLeft-=dt;if(timeLeft<=0){timeLeft=0;state='lost';showOverlay('Time ran out','The ruins are still unsafe. Try again and rescue everyone before the timer ends.','Retry level',restart);}}
  platforms.forEach(p=>{if(p.moving)p.y=p.baseY+Math.sin(elapsed*p.speed)*p.amp;});
- if(player.dashCooldown>0)player.dashCooldown-=dt;if(player.dashTime>0)player.dashTime-=dt;player.vx=player.dashTime>0?player.face*13:0;if(keys.has('ArrowLeft')||keys.has('a')){player.vx=-4.2;player.face=-1;}if(keys.has('ArrowRight')||keys.has('d')){player.vx=4.2;player.face=1;}
+ if(player.dashCooldown>0)player.dashCooldown-=dt;if(player.dashTime>0)player.dashTime-=dt;if(player.dashTime>0){player.vx=player.face*13;}else{player.vx=0;if(keys.has('arrowleft')||keys.has('a')){player.vx=-4.2;player.face=-1;}if(keys.has('arrowright')||keys.has('d')){player.vx=4.2;player.face=1;}}
  player.x+=player.vx;player.x=Math.max(0,Math.min(W-player.w,player.x));player.vy+=GRAVITY;player.y+=player.vy;player.onGround=false;
  for(const p of platforms){if(player.vy>=0&&player.x+player.w>p.x&&player.x<p.x+p.w&&player.y+player.h>=p.y&&player.y+player.h-player.vy<=p.y+8){player.y=p.y-player.h;player.vy=0;player.onGround=true;}}
  if(player.y+player.h>=H){player.y=H-player.h;player.vy=0;player.onGround=true;}
@@ -72,7 +73,7 @@ function draw(){
  ctx.fillStyle='#dce7f7';ctx.globalAlpha=.65;ctx.font='14px system-ui';ctx.fillText(level===1?'LEVEL 1 · TRAINING GROVE':'LEVEL 2 · TIMED RUINS',22,28);ctx.fillStyle='#ff6b9a';ctx.font='bold 18px system-ui';ctx.fillText('♥ '.repeat(Math.max(0,player.lives)),W-100,30);ctx.globalAlpha=1;ctx.fillStyle='#dce7f7';ctx.globalAlpha=.5;ctx.font='12px system-ui';ctx.fillText('SHIFT DASH · ESC PAUSE',22,48);ctx.globalAlpha=1;
 }
 function loop(t){const dt=Math.min((t-lastTime)/1000||0,.033);lastTime=t;if(state==='playing')update(dt);draw();requestAnimationFrame(loop);}
-window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowleft','arrowright','arrowup',' '].includes(k))e.preventDefault();keys.add(k);if([' ','arrowup','w'].includes(k))jump();if(k==='j')throwBoomerang();if(k==='shift')dash();if(k==='r'&&state!=='menu')restart();});
+window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowleft','arrowright','arrowup',' '].includes(k))e.preventDefault();if(k==='escape'){pauseGame();return;}keys.add(k);if([' ','arrowup','w'].includes(k))jump();if(k==='j')throwBoomerang();if(k==='shift')dash();if(k==='r'&&state!=='menu')restart();});
 window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 canvas.addEventListener('pointerdown',e=>{if(state==='playing'){const rect=canvas.getBoundingClientRect(),x=(e.clientX-rect.left)/rect.width*W;if(x<player.x)player.face=-1;else if(x>player.x+player.w)player.face=1;throwBoomerang();}});
 $('startBtn').onclick=startMission;$('restartBtn').onclick=restart;
