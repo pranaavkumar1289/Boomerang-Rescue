@@ -26,3 +26,4 @@ Defeat all enemies and collect both rescue objects in each level. Level 2 featur
 - 04. Initialize canvas renderer and animation loop
 - 05. Add level configuration and game-state reset
 - 06. Implement keyboard input and player movement
+- 07. Add gravity, jumping, and platform landing
