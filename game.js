@@ -31,6 +31,7 @@ function spawnBurst(x,y,color,count=10){for(let i=0;i<count;i++){const a=Math.ra
 function update(dt){
  if(state!=='playing')return;
  elapsed+=dt;const d=levelData[level];if(timeLeft>0){timeLeft-=dt;if(timeLeft<=0){timeLeft=0;state='lost';showOverlay('Time ran out','The ruins are still unsafe. Try again and rescue everyone before the timer ends.','Retry level',restart);}}
+ if(state!=='playing')return;
  platforms.forEach(p=>{if(p.moving)p.y=p.baseY+Math.sin(elapsed*p.speed)*p.amp;});
  if(player.dashCooldown>0)player.dashCooldown-=dt;if(player.dashTime>0)player.dashTime-=dt;if(player.dashTime>0){player.vx=player.face*13;}else{player.vx=0;if(keys.has('arrowleft')||keys.has('a')){player.vx=-4.2;player.face=-1;}if(keys.has('arrowright')||keys.has('d')){player.vx=4.2;player.face=1;}}
  player.x+=player.vx;player.x=Math.max(0,Math.min(W-player.w,player.x));player.vy+=GRAVITY;player.y+=player.vy;player.onGround=false;
@@ -75,6 +76,7 @@ function draw(){
 function loop(t){const dt=Math.min((t-lastTime)/1000||0,.033);lastTime=t;if(state==='playing')update(dt);draw();requestAnimationFrame(loop);}
 window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowleft','arrowright','arrowup',' '].includes(k))e.preventDefault();if(k==='escape'){pauseGame();return;}keys.add(k);if([' ','arrowup','w'].includes(k))jump();if(k==='j')throwBoomerang();if(k==='shift')dash();if(k==='r'&&state!=='menu')restart();});
 window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
+window.addEventListener('blur',()=>keys.clear());
 canvas.addEventListener('pointerdown',e=>{if(state==='playing'){const rect=canvas.getBoundingClientRect(),x=(e.clientX-rect.left)/rect.width*W;if(x<player.x)player.face=-1;else if(x>player.x+player.w)player.face=1;throwBoomerang();}});
 $('startBtn').onclick=startMission;$('restartBtn').onclick=restart;
 $('muteBtn').onclick=()=>{muted=!muted;$('muteBtn').textContent='Sound: '+(muted?'Off':'On');$('muteBtn').setAttribute('aria-pressed',String(!muted));if(!muted)beep(520);};
