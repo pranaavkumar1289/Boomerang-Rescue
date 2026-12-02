@@ -16,7 +16,7 @@ function resetLevel(){
  updateHud();state='playing';hideOverlay();
 }
 function startMission(){level=1;score=0;resetLevel();}
-function restart(){score=level===1?0:score;resetLevel();}
+function restart(){keys.clear();score=level===1?0:score;resetLevel();}
 function showOverlay(title,desc,button,fn){$('overlayTitle').textContent=title;$('overlayText').textContent=desc;$('startBtn').textContent=button;$('startBtn').onclick=fn;$('overlay').classList.remove('hidden');}
 function hideOverlay(){$('overlay').classList.add('hidden');}
 function pauseGame(){if(state==='playing'){state='paused';showOverlay('Paused','Take a breath. Your mission is waiting.','Resume mission',()=>{state='playing';hideOverlay();});}else if(state==='paused'){state='playing';hideOverlay();}}
