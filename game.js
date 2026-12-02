@@ -69,7 +69,7 @@ function draw(){
  if(boomerang){ctx.save();ctx.translate(boomerang.x,boomerang.y);ctx.rotate(boomerang.angle);ctx.strokeStyle='#ffd166';ctx.lineWidth=9;ctx.lineCap='round';ctx.beginPath();ctx.arc(0,0,17,-.85,.85);ctx.stroke();ctx.restore();}
  particles.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,5,5);});ctx.globalAlpha=1;
  // subtle level label
- ctx.fillStyle='#dce7f7';ctx.globalAlpha=.65;ctx.font='14px system-ui';ctx.fillText(level===1?'LEVEL 1 · TRAINING GROVE':'LEVEL 2 · TIMED RUINS',22,28);ctx.globalAlpha=1;ctx.fillStyle='#dce7f7';ctx.globalAlpha=.5;ctx.font='12px system-ui';ctx.fillText('SHIFT DASH · ESC PAUSE',22,48);ctx.globalAlpha=1;
+ ctx.fillStyle='#dce7f7';ctx.globalAlpha=.65;ctx.font='14px system-ui';ctx.fillText(level===1?'LEVEL 1 · TRAINING GROVE':'LEVEL 2 · TIMED RUINS',22,28);ctx.fillStyle='#ff6b9a';ctx.font='bold 18px system-ui';ctx.fillText('♥ '.repeat(Math.max(0,player.lives)),W-100,30);ctx.globalAlpha=1;ctx.fillStyle='#dce7f7';ctx.globalAlpha=.5;ctx.font='12px system-ui';ctx.fillText('SHIFT DASH · ESC PAUSE',22,48);ctx.globalAlpha=1;
 }
 function loop(t){const dt=Math.min((t-lastTime)/1000||0,.033);lastTime=t;if(state==='playing')update(dt);draw();requestAnimationFrame(loop);}
 window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowleft','arrowright','arrowup',' '].includes(k))e.preventDefault();keys.add(k);if([' ','arrowup','w'].includes(k))jump();if(k==='j')throwBoomerang();if(k==='shift')dash();if(k==='r'&&state!=='menu')restart();});
